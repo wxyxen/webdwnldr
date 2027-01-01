@@ -55,6 +55,8 @@ import {
   shortcodeToMediaId
 } from '../ytdwnldr-extension/shared/instagramMeta.js';
 
+import { dismissAppUpdate, getAvailableAppUpdate, isNewerVersion } from '../ytdwnldr-extension/shared/appUpdate.js';
+
 test('parseHlsManifest parses master playlist variants, audio, and subtitles', () => {
   const master = [
     '#EXTM3U',
@@ -1239,6 +1241,45 @@ test('dismissCompletion clears a finished download but keeps failures and runnin
     store.downloadState = savedState;
     store.initPromise = savedInit;
     store.activeJobs = savedJobs;
+    globalThis.chrome = savedChrome;
+  }
+});
+
+test('app update notice compares versions, checks once a day, and can be dismissed', async () => {
+  assert.equal(isNewerVersion('v1.10', '1.9'), true);
+  assert.equal(isNewerVersion('v1.2.0', '1.2'), false);
+  assert.equal(isNewerVersion('1.1.1', '1.2'), false);
+  assert.equal(isNewerVersion('nightly', '1.2'), false);
+
+  const savedChrome = globalThis.chrome;
+  const data = {};
+  let calls = 0;
+  let tag = 'v1.3';
+  const fetchFn = async () => {
+    calls += 1;
+    return { ok: true, json: async () => ({ tag_name: tag }) };
+  };
+  globalThis.chrome = {
+    runtime: { getManifest: () => ({ version: '1.2' }) },
+    storage: { local: { get: async () => ({ ...data }), set: async (v) => Object.assign(data, v) } }
+  };
+  try {
+    const day = 24 * 60 * 60 * 1000;
+    const now = 10 * day;
+    assert.equal(await getAvailableAppUpdate({ now, fetchFn }), '1.3');
+    assert.equal(await getAvailableAppUpdate({ now: now + 1000, fetchFn }), '1.3');
+    assert.equal(calls, 1);
+
+    await dismissAppUpdate('1.3');
+    assert.equal(await getAvailableAppUpdate({ now: now + 2000, fetchFn }), null);
+
+    tag = 'v1.4';
+    assert.equal(await getAvailableAppUpdate({ now: now + day, fetchFn }), '1.4');
+    assert.equal(calls, 2);
+
+    const offline = async () => { throw new Error('offline'); };
+    assert.equal(await getAvailableAppUpdate({ now: now + 3 * day, fetchFn: offline }), '1.4');
+  } finally {
     globalThis.chrome = savedChrome;
   }
 });

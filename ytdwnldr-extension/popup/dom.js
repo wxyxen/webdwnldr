@@ -208,6 +208,10 @@ export const getPopupElements = () => ({
   updateStatusDiv: document.getElementById('updateStatus'),
   settingsLogsBtn: document.getElementById('settingsLogsBtn'),
   runDiagnosticsBtn: document.getElementById('runDiagnosticsBtn'),
+  appUpdateBox: document.getElementById('app-update'),
+  appUpdateText: document.getElementById('appUpdateText'),
+  appUpdateGetBtn: document.getElementById('appUpdateGetBtn'),
+  appUpdateDismissBtn: document.getElementById('appUpdateDismissBtn'),
   diagHostStatus: document.getElementById('diagHostStatus'),
   diagGpuStatus: document.getElementById('diagGpuStatus'),
   diagJsStatus: document.getElementById('diagJsStatus')

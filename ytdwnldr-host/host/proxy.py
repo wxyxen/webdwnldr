@@ -272,6 +272,7 @@ def _fetch_chunk_bytes(
                     url, base_headers, cur, end, cancel_event=cancel_event
                 )
                 url = final_url
+                body_length = getattr(resp, 'length', None)
                 try:
                     while cur <= end:
                         if _is_cancelled(cancel_event):
@@ -294,6 +295,9 @@ def _fetch_chunk_bytes(
                             win_bytes = 0
                     if cur > end:
                         completed_response = True
+                        # Python 3.10 and older leave a fully read response open, which blocks reuse
+                        if body_length == chunk_read:
+                            resp.close()
                 finally:
                     elapsed = max(0.01, time.monotonic() - chunk_t0)
                     slow_socket = (chunk_read >= 4 * 1024 * 1024) and ((chunk_read / elapsed) < PROXY_MIN_KEEPALIVE_BPS)

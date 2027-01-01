@@ -56,6 +56,31 @@ if (-not (Test-Path $RegistryPath)) {
 Set-ItemProperty -Path $RegistryPath -Name "(Default)" -Value $ManifestPath
 Write-Host "[OK] Registered HKCU key: $RegistryPath" -ForegroundColor Green
 
+# Downloads a file and keeps it only if it matches the publisher's SHA-256 fingerprint
+function Get-VerifiedFile([string]$Url, [string]$SumsUrl, [string]$OutFile) {
+    $sumsFile = "$OutFile.sha256"
+    try {
+        Invoke-WebRequest -Uri $Url -OutFile $OutFile -UseBasicParsing
+        Invoke-WebRequest -Uri $SumsUrl -OutFile $sumsFile -UseBasicParsing
+        $name = [regex]::Escape(($Url -split '/')[-1])
+        $sums = Get-Content -Raw -Path $sumsFile
+        if ($sums -match "(?m)^([0-9a-fA-F]{64})\s+\*?$name\s*$" -or $sums -match '^\s*([0-9a-fA-F]{64})\s*$') {
+            $expected = $Matches[1]
+        } else {
+            throw "No official fingerprint found for $Url"
+        }
+        if ((Get-FileHash -Path $OutFile -Algorithm SHA256).Hash -ne $expected) {
+            throw "The file did not match its official fingerprint, so it was not installed."
+        }
+        Write-Host "[OK] Fingerprint matches" -ForegroundColor Green
+    } catch {
+        Remove-Item -Path $OutFile -Force -ErrorAction SilentlyContinue
+        throw
+    } finally {
+        Remove-Item -Path $sumsFile -Force -ErrorAction SilentlyContinue
+    }
+}
+
 # Check yt-dlp.exe and ffmpeg.exe
 $ytDlpPath = Join-Path $HostDir "yt-dlp.exe"
 $ffmpegPath = Join-Path $HostDir "ffmpeg.exe"
@@ -73,7 +98,9 @@ if ($ytDlpMissing) {
         $ytDlpUrl = "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe"
         Write-Host "Downloading yt-dlp.exe from $ytDlpUrl ..."
         try {
-            Invoke-WebRequest -Uri $ytDlpUrl -OutFile $ytDlpPath -UseBasicParsing
+            $ytDlpTmp = "$ytDlpPath.part"
+            Get-VerifiedFile $ytDlpUrl "https://github.com/yt-dlp/yt-dlp/releases/latest/download/SHA2-256SUMS" $ytDlpTmp
+            Move-Item -Path $ytDlpTmp -Destination $ytDlpPath -Force
             Write-Host "[OK] Downloaded yt-dlp.exe" -ForegroundColor Green
         } catch {
             Write-Warning "Failed to download yt-dlp.exe: $_"
@@ -99,10 +126,10 @@ if ($ffmpegMissing) {
         try {
             Write-Host "Downloading FFmpeg archive from $primaryFfmpegUrl ..."
             try {
-                Invoke-WebRequest -Uri $primaryFfmpegUrl -OutFile $zipTmp -UseBasicParsing
+                Get-VerifiedFile $primaryFfmpegUrl "$primaryFfmpegUrl.sha256" $zipTmp
             } catch {
                 Write-Warning "Primary FFmpeg mirror failed ($_). Trying GitHub build..."
-                Invoke-WebRequest -Uri $fallbackFfmpegUrl -OutFile $zipTmp -UseBasicParsing
+                Get-VerifiedFile $fallbackFfmpegUrl "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/checksums.sha256" $zipTmp
             }
 
             Add-Type -AssemblyName System.IO.Compression.FileSystem

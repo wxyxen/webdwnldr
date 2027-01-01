@@ -2,6 +2,7 @@
 
 import base64
 import concurrent.futures
+import hashlib
 import json
 import os
 import platform
@@ -898,6 +899,53 @@ def _download_file_with_progress(url, dest_path, label, timeout=300):
         raise RuntimeError(f'Downloaded {label} file was empty.')
 
 
+# Official SHA-256 fingerprints, published next to each download.
+YTDLP_SUMS_URL = 'https://github.com/yt-dlp/yt-dlp/releases/latest/download/SHA2-256SUMS'
+FFMPEG_SUM_URL = 'https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip.sha256'
+FFMPEG_FALLBACK_SUMS_URL = 'https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/checksums.sha256'
+# aria2 publishes none for 1.37.0. Newer releases get one from GitHub automatically.
+KNOWN_ARIA2_SHA256 = {
+    'aria2-1.37.0-win-64bit-build1.zip': '67d015301eef0b612191212d564c5bb0a14b5b9c4796b76454276a4d28d9b288',
+}
+
+
+def _parse_sha256(text, filename):
+    """Find filename's SHA-256 in a checksum list, or accept a file holding one bare hash."""
+    lines = [line.split() for line in str(text or '').splitlines() if line.strip()]
+    for parts in lines:
+        if len(parts) == 2 and parts[1].lstrip('*') == filename and re.fullmatch(r'[0-9a-fA-F]{64}', parts[0]):
+            return parts[0].lower()
+    if len(lines) == 1 and len(lines[0]) == 1 and re.fullmatch(r'[0-9a-fA-F]{64}', lines[0][0]):
+        return lines[0][0].lower()
+    return None
+
+
+def _verify_sha256(path, expected, label):
+    """Raise unless the file matches its official fingerprint."""
+    if not expected:
+        raise RuntimeError(f'No official fingerprint found for {label}, so it was not installed.')
+    digest = hashlib.sha256()
+    with open(path, 'rb') as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b''):
+            digest.update(chunk)
+    if digest.hexdigest() != expected.lower():
+        raise RuntimeError(f'{label} did not match its official fingerprint, so it was not installed.')
+
+
+def _download_verified(url, dest_path, label, sums_url, timeout=300):
+    """Download a file and check it against the publisher's SHA-256 list."""
+    _download_file_with_progress(url, dest_path, label, timeout=timeout)
+    for attempt in range(3):
+        try:
+            sums_text = _fetch_text_url(sums_url)
+            break
+        except Exception:
+            if attempt == 2:
+                raise
+            time.sleep(1)
+    _verify_sha256(dest_path, _parse_sha256(sums_text, url.rsplit('/', 1)[-1]), label)
+
+
 def _replace_binary_safely(temp_exe_path, target_exe_path, retries=8, retry_delay=0.4):
     """Validate Windows PE header and atomically replace target_exe_path with lock retries."""
     if not os.path.isfile(temp_exe_path) or os.path.getsize(temp_exe_path) <= 1024:
@@ -967,10 +1015,11 @@ def install_or_update_tool(message):
         temp_part = f'{yt_dlp_path}.{os.getpid()}.part'
         try:
             protocol.send_message({'status': 'progress', 'message': 'Downloading yt-dlp.exe...'})
-            _download_file_with_progress(
+            _download_verified(
                 'https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe',
                 temp_part,
                 'yt-dlp',
+                YTDLP_SUMS_URL,
                 timeout=180,
             )
             _replace_binary_safely(temp_part, yt_dlp_path)
@@ -1014,10 +1063,11 @@ def install_or_update_tool(message):
             os.close(fd)
             protocol.send_message({'status': 'progress', 'message': 'Downloading FFmpeg release archive...'})
             try:
-                _download_file_with_progress(
+                _download_verified(
                     'https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip',
                     zip_tmp,
                     'FFmpeg',
+                    FFMPEG_SUM_URL,
                     timeout=360,
                 )
             except Exception as primary_err:
@@ -1026,10 +1076,11 @@ def install_or_update_tool(message):
                     'message': 'Primary mirror unavailable — trying GitHub FFmpeg build...',
                     'rawLine': f'gyan.dev download failed ({primary_err}), falling back to BtbN GitHub build...',
                 })
-                _download_file_with_progress(
+                _download_verified(
                     'https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip',
                     zip_tmp,
                     'FFmpeg',
+                    FFMPEG_FALLBACK_SUMS_URL,
                     timeout=360,
                 )
 
@@ -1093,6 +1144,9 @@ def install_or_update_tool(message):
                 'aria2c',
                 timeout=180,
             )
+            digest = str(win_asset.get('digest') or '')
+            expected = digest[7:] if digest.startswith('sha256:') else KNOWN_ARIA2_SHA256.get(win_asset.get('name'))
+            _verify_sha256(zip_tmp, expected, 'aria2c')
             protocol.send_message({'status': 'progress', 'message': 'Extracting aria2c.exe...'})
             _extract_exe_from_zip(zip_tmp, 'aria2c.exe', aria2c_path)
             ver = _probe_tool_version(aria2c_path, '--version', _parse_aria2_version)

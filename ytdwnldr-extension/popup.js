@@ -5,12 +5,26 @@ import { loadHistory } from './popup/queueHistory.js';
 import { updateUI } from './popup/render.js';
 import { uiState } from './popup/state.js';
 import { loadDetectedStreams, renderDetectedStreams } from './popup/streams.js';
+import { dismissAppUpdate, getAvailableAppUpdate, RELEASES_URL } from './shared/appUpdate.js';
+
+const showAppUpdate = async (dom) => {
+  const version = await getAvailableAppUpdate();
+  if (!version) return;
+  dom.appUpdateText.textContent = `New version ${version} is available`;
+  dom.appUpdateBox.classList.remove('hidden');
+  dom.appUpdateGetBtn.addEventListener('click', () => chrome.tabs.create({ url: RELEASES_URL }));
+  dom.appUpdateDismissBtn.addEventListener('click', () => {
+    dom.appUpdateBox.classList.add('hidden');
+    dismissAppUpdate(version);
+  });
+};
 
 document.addEventListener('DOMContentLoaded', () => {
   const dom = getPopupElements();
 
   bindPreviewEvents(dom);
   bindPopupEvents(dom);
+  showAppUpdate(dom).catch(() => {});
 
   chrome.runtime.sendMessage({ action: 'get_status' }, (response) => {
     if (chrome.runtime.lastError || !response) {

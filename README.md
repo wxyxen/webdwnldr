@@ -40,6 +40,10 @@ Remove the extension in `chrome://extensions`, delete the project folder, then r
 Remove-Item "HKCU:\SOFTWARE\Google\Chrome\NativeMessagingHosts\com.webdwnldr.host"
 ```
 
+## Update
+
+The popup tells you when a new version is out. Download the new ZIP, copy what is inside its folder over your existing one, and click the reload arrow on WEBDWNLDR in `chrome://extensions`.
+
 ## Problems?
 
 - **Downloads suddenly fail:** sites change often. Update yt-dlp in **Settings → Tools**.
@@ -53,7 +57,9 @@ The extension asks for broad access, so here is why:
 - **Cookies:** to download things you can only see when signed in. Cookies for the site you download from go to the helper on your PC, which uses them to contact that site. This is on by default, except for YouTube. You can turn it off in Settings.
 - **Native messaging:** to talk to the helper program.
 
-The project has no analytics and no server of its own.
+The project has no analytics and no server of its own. When you open the popup, it asks GitHub at most once a day whether a newer version exists. It never installs one by itself.
+
+yt-dlp, FFmpeg and aria2 are checked against a known SHA-256 fingerprint before they are installed.
 
 ## Use it responsibly
 

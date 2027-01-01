@@ -431,6 +431,23 @@ class TestHostPathsAndMedia(unittest.TestCase):
             with open(dest_exe, 'rb') as f:
                 self.assertEqual(f.read(), pe_bytes)
 
+    def test_downloads_are_rejected_unless_fingerprint_matches(self):
+        good = 'a' * 64
+        listing = f"{'b' * 64}  yt-dlp\n{good} *yt-dlp.exe\n"
+        self.assertEqual(actions._parse_sha256(listing, 'yt-dlp.exe'), good)
+        self.assertEqual(actions._parse_sha256(good.upper(), 'ffmpeg.zip'), good)
+        self.assertIsNone(actions._parse_sha256(listing, 'other.exe'))
+        self.assertIsNone(actions._parse_sha256('<html>Not found</html>', 'yt-dlp.exe'))
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            path = os.path.join(tmpdir, 'tool.zip')
+            with open(path, 'wb') as f:
+                f.write(b'hello')
+            actions._verify_sha256(path, '2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824', 'tool')
+            for bad in (good, None, ''):
+                with self.assertRaises(RuntimeError):
+                    actions._verify_sha256(path, bad, 'tool')
+
     def test_health_check_includes_tool_versions(self):
         captured = []
         orig_send = actions.protocol.send_message
@@ -2045,10 +2062,15 @@ class TestRangeProxy(unittest.TestCase):
                     self.assertEqual(f.read(), large_payload)
                 # Metadata file should be cleaned up on completion
                 self.assertFalse(os.path.exists(meta_file))
-                # Verify first resumed request started past bytes already completed
-                resumed_offsets = [s for s, _e in _RangeMockHandler.recorded_ranges if s > 0]
-                if resumed_offsets:
-                    self.assertGreaterEqual(min(resumed_offsets), saved_meta['completed_ranges'][0][1] + 1)
+                # Chunks can finish out of order, so check that nothing already completed is fetched again
+                for req_start, req_end in _RangeMockHandler.recorded_ranges:
+                    if req_start == 0:
+                        continue  # Initial probe
+                    for done_start, done_end in saved_meta['completed_ranges']:
+                        self.assertFalse(
+                            req_start <= done_end and done_start <= req_end,
+                            f'Re-fetched {req_start}-{req_end}, already had {done_start}-{done_end}',
+                        )
         finally:
             _RangeMockHandler.payload = orig_payload
             proxy.protocol.pause_event.clear()
