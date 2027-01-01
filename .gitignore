@@ -1,0 +1,16 @@
+# Local binaries & machine-specific host manifest
+ytdwnldr-host/yt-dlp.exe
+ytdwnldr-host/ffmpeg.exe
+ytdwnldr-host/ffprobe.exe
+ytdwnldr-host/aria2c.exe
+ytdwnldr-host/ytdwnldr_native_host.json
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Temp / partial / OS files
+*.ytpart
+.DS_Store
+Thumbs.db

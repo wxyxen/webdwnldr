@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title>WEBDWNLDR</title>
+    <link rel="stylesheet" href="popup.css">
+</head>
+
+<body>
+    <!-- Top Header -->
+    <header class="app-header">
+        <div id="headerMainLeft" class="brand">
+            <img src="icon48.png" width="20" height="20" alt="">
+            <h1 class="brand-title">WEBDWNLDR</h1>
+            <span id="modeBadge" class="mode-badge hidden">YouTube</span>
+        </div>
+        <button type="button" id="settingsBackBtn" class="back-btn hidden">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6" />
+            </svg>
+            <span>Settings</span>
+        </button>
+        <div class="header-actions">
+            <button type="button" id="batchToggleBtn" class="icon-btn" title="Batch Import URLs">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="8" y1="6" x2="21" y2="6" />
+                    <line x1="8" y1="12" x2="21" y2="12" />
+                    <line x1="8" y1="18" x2="14" y2="18" />
+                    <line x1="3" y1="6" x2="3.01" y2="6" />
+                    <line x1="3" y1="12" x2="3.01" y2="12" />
+                    <line x1="3" y1="18" x2="3.01" y2="18" />
+                    <line x1="19" y1="15" x2="19" y2="21" />
+                    <line x1="16" y1="18" x2="22" y2="18" />
+                </svg>
+            </button>
+            <button type="button" id="showLogsBtn" class="icon-btn" title="Live Terminal Logs">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="4 17 10 11 4 5" />
+                    <line x1="12" y1="19" x2="20" y2="19" />
+                </svg>
+            </button>
+            <button type="button" id="settingsToggleBtn" class="icon-btn" title="Settings">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="3" />
+                    <path
+                        d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN VIEW -->
+    <main id="main-view">
+        <!-- Downloading State -->
+        <div id="downloading-controls" class="card hidden">
+            <div class="active-job-header">
+                <span id="liveRecBadge" class="live-rec-badge hidden">LIVE</span>
+                <span id="activeJobBadge" class="active-job-badge">MP4</span>
+                <span id="activeJobTitle" class="active-job-title">Downloading...</span>
+            </div>
+            <div id="playlistProgressBlock" class="playlist-progress-block hidden">
+                <div class="playlist-progress-header">
+                    <span id="playlistProgressLabel" class="playlist-progress-label">Video 1 of 1</span>
+                    <span id="playlistProgressText">0%</span>
+                </div>
+                <div id="playlistItemTitle" class="playlist-item-title"></div>
+                <progress id="playlistProgressBar" value="0" max="100"></progress>
+            </div>
+            <div id="itemProgressLabel" class="item-progress-label hidden">Current file</div>
+            <div id="progressContainer" class="progress-container">
+                <progress id="progressBar" value="0" max="100"></progress>
+                <span id="progressText">0%</span>
+            </div>
+            <div id="downloadMetricsRow" class="download-metrics-row hidden">
+                <span id="metricSpeed" class="metric-pill hidden"></span>
+                <span id="metricEta" class="metric-pill hidden"></span>
+                <span id="metricWorkers" class="metric-pill hidden"></span>
+                <span id="metricFrags" class="metric-pill hidden"></span>
+                <span id="metricSkipped" class="metric-stall hidden"></span>
+                <span id="metricStallBadge" class="metric-stall hidden">Stalled — reconnecting...</span>
+            </div>
+            <div id="activeJobsList" class="active-jobs-list hidden"></div>
+            <div class="state-actions">
+                <button type="button" id="stopSaveBtn" class="save-stop-btn hidden"
+                    title="Gracefully stop recording and save playable file">Stop &amp; Save</button>
+                <button type="button" id="skipBtn" class="skip-btn hidden"
+                    title="Skip current download and start next queued item">Skip</button>
+                <button type="button" id="pauseBtn" class="pause-btn hidden"
+                    title="Pause download (keep progress)">Pause</button>
+                <button type="button" id="stopBtn" class="stop-btn">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                        <rect x="6" y="6" width="12" height="12" rx="2" />
+                    </svg>
+                    <span id="stopBtnLabel">Stop Download</span>
+                </button>
+                <button type="button" id="downloadingLogsBtn" class="action-square" title="Show Live Logs">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="4 17 10 11 4 5" />
+                        <line x1="12" y1="19" x2="20" y2="19" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Paused Downloads -->
+        <div id="paused-section" class="card queue-section hidden">
+            <div class="queue-header">
+                <span id="pausedTitle" class="detected-title">Paused (0)</span>
+            </div>
+            <div id="pausedList" class="queue-list"></div>
+        </div>
+
+        <!-- Download Queue -->
+        <div id="queue-section" class="card queue-section hidden">
+            <div class="queue-header">
+                <span id="queueTitle" class="detected-title">Up Next (0)</span>
+                <div class="queue-header-actions">
+                    <button type="button" id="startQueueBtn" class="link-btn hidden"
+                        style="color: var(--success);">Start</button>
+                    <button type="button" id="clearQueueBtn" class="link-btn">Clear</button>
+                </div>
+            </div>
+            <div id="queueList" class="queue-list"></div>
+        </div>
+
+        <div id="download-form">
+            <div class="section-gap">
+                <div class="url-shell">
+                    <input type="text" id="url" placeholder="Paste video URL (YouTube &amp; more)">
+                    <button type="button" id="inspectUrlBtn" class="url-icon-btn"
+                        title="Inspect available formats &amp; subtitles">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="4" y1="21" x2="4" y2="14" />
+                            <line x1="4" y1="10" x2="4" y2="3" />
+                            <line x1="12" y1="21" x2="12" y2="12" />
+                            <line x1="12" y1="8" x2="12" y2="3" />
+                            <line x1="20" y1="21" x2="20" y2="16" />
+                            <line x1="20" y1="12" x2="20" y2="3" />
+                            <line x1="1" y1="14" x2="7" y2="14" />
+                            <line x1="9" y1="8" x2="15" y2="8" />
+                            <line x1="17" y1="16" x2="23" y2="16" />
+                        </svg>
+                    </button>
+                    <button type="button" id="fetchUrlBtn" class="url-icon-btn" title="Use active tab URL">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div id="batch-panel" class="card batch-panel hidden">
+                <div class="inspect-header">
+                    <span id="batchCountLabel" class="inspect-meta">Batch Import (0 URLs)</span>
+                    <button type="button" id="closeBatchBtn" class="link-btn">Close</button>
+                </div>
+                <textarea id="batchUrlsInput" class="batch-textarea" rows="4"
+                    placeholder="Paste multiple video URLs (one per line)..."></textarea>
+                <div class="batch-actions">
+                    <button type="button" id="batchStartBtn" class="small-accent-btn">Start Batch</button>
+                    <button type="button" id="batchQueueBtn" class="small-outline-btn">Add to Queue</button>
+                </div>
+            </div>
+
+            <div id="inspect-panel" class="card inspect-panel hidden">
+                <div class="inspect-header">
+                    <span id="inspectMeta" class="inspect-meta">Available formats</span>
+                    <button type="button" id="clearInspectBtn" class="link-btn">Clear</button>
+                </div>
+                <div id="inspectFormatsGroup" class="inspect-chips"></div>
+                <div id="inspectSubtitlesRow" class="inspect-sub-row hidden">
+                    <div class="inspect-sub-label">Subtitles (click to toggle)</div>
+                    <div id="inspectSubtitlesGroup" class="inspect-chips"></div>
+                </div>
+            </div>
+
+            <div id="detected-streams-section" class="detected-section hidden">
+                <div class="detected-header">
+                    <span id="detectedStreamsTitle" class="detected-title">Detected Streams (0)</span>
+                    <button type="button" id="clearStreamsBtn" class="link-btn">Clear</button>
+                </div>
+                <div id="stream-preview-card" class="inline-preview hidden">
+                    <div class="inline-preview-bar">
+                        <span id="inlinePreviewMeta" class="inline-preview-meta">Preview</span>
+                        <div class="inline-preview-actions">
+                            <button type="button" id="popoutPreviewBtn" class="preview-icon-btn"
+                                title="Pop out preview window">
+                                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                                    <polyline points="15 3 21 3 21 9" />
+                                    <line x1="10" y1="14" x2="21" y2="3" />
+                                </svg>
+                            </button>
+                            <button type="button" id="closePreviewBtn" class="preview-icon-btn" title="Close preview">
+                                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="18" y1="6" x2="6" y2="18" />
+                                    <line x1="6" y1="6" x2="18" y2="18" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="inline-preview-stage">
+                        <video id="inlinePreviewVideo" controls playsinline preload="metadata"></video>
+                        <div id="inlinePreviewMsg" class="inline-preview-msg hidden"></div>
+                    </div>
+                </div>
+                <div id="detectedStreamsList" class="streams-list"></div>
+                <button type="button" id="toggleSubTracksBtn" class="subtracks-toggle hidden">
+                    <svg class="chevron" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="9 18 15 12 9 6" />
+                    </svg>
+                    <span id="subTracksToggleLabel">Other tracks (0)</span>
+                </button>
+                <div id="subTracksList" class="streams-list hidden" style="margin-top: 4px;"></div>
+            </div>
+
+            <div class="segmented-row">
+                <div class="segmented">
+                    <button type="button" class="seg-btn active" id="format-mp4">MP4</button>
+                    <button type="button" class="seg-btn" id="format-mp3">Audio</button>
+                </div>
+                <div class="segmented" id="quality-options">
+                    <button type="button" class="seg-btn" data-quality="4k">4K</button>
+                    <button type="button" class="seg-btn active" data-quality="1080p">1080p</button>
+                    <button type="button" class="seg-btn" data-quality="720p">720p</button>
+                </div>
+            </div>
+
+            <div class="segmented audio-format-row hidden" id="audio-format-row">
+                <button type="button" class="seg-btn active" data-audio-format="mp3">MP3</button>
+                <button type="button" class="seg-btn" data-audio-format="original">Original</button>
+                <button type="button" class="seg-btn" data-audio-format="flac">FLAC</button>
+                <button type="button" class="seg-btn" data-audio-format="wav">WAV</button>
+            </div>
+
+            <div class="option-pills">
+                <div class="pill-check">
+                    <input type="checkbox" id="enableCropping">
+                    <label for="enableCropping" class="pill-label">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="6" cy="6" r="3" />
+                            <circle cx="6" cy="18" r="3" />
+                            <line x1="20" y1="4" x2="8.12" y2="15.88" />
+                            <line x1="14.47" y1="14.48" x2="20" y2="20" />
+                            <line x1="8.12" y1="8.12" x2="12" y2="12" />
+                        </svg>
+                        <span>Trim</span>
+                    </label>
+                </div>
+                <div class="pill-check" id="subtitle-option">
+                    <input type="checkbox" id="includeSubtitles">
+                    <label for="includeSubtitles" class="pill-label">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="5" width="20" height="14" rx="2" />
+                            <line x1="6" y1="12" x2="10" y2="12" />
+                            <line x1="12" y1="12" x2="18" y2="12" />
+                            <line x1="6" y1="15" x2="14" y2="15" />
+                        </svg>
+                        <span>Subtitles</span>
+                    </label>
+                </div>
+                <div class="pill-check" id="playlist-option">
+                    <input type="checkbox" id="downloadPlaylist">
+                    <label for="downloadPlaylist" class="pill-label">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="8" y1="6" x2="21" y2="6" />
+                            <line x1="8" y1="12" x2="21" y2="12" />
+                            <line x1="8" y1="18" x2="21" y2="18" />
+                            <line x1="3" y1="6" x2="3.01" y2="6" />
+                            <line x1="3" y1="12" x2="3.01" y2="12" />
+                            <line x1="3" y1="18" x2="3.01" y2="18" />
+                        </svg>
+                        <span>Playlist</span>
+                    </label>
+                </div>
+                <div class="pill-check" id="live-option">
+                    <input type="checkbox" id="enableLiveOptions">
+                    <label for="enableLiveOptions" class="pill-label">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="2" />
+                            <path
+                                d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14" />
+                        </svg>
+                        <span>Live</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Expandable Trim Panel -->
+            <div id="crop-controls" class="subpanel hidden">
+                <div class="time-inputs">
+                    <div class="time-field">
+                        <input type="text" id="cropStart" class="time-input" placeholder="0:00"
+                            title="Start time (mm:ss, hh:mm:ss, or seconds)">
+                        <button type="button" id="setCropStartNowBtn" class="btn-now"
+                            title="Set to current video time">Now</button>
+                    </div>
+                    <span class="time-sep">to</span>
+                    <div class="time-field">
+                        <input type="text" id="cropEnd" class="time-input" placeholder="1:30"
+                            title="End time (mm:ss, hh:mm:ss, or seconds)">
+                        <button type="button" id="setCropEndNowBtn" class="btn-now"
+                            title="Set to current video time">Now</button>
+                    </div>
+                </div>
+                <div id="cropSliderWrap" class="trim-slider-wrap hidden">
+                    <div class="trim-slider-meta">
+                        <span id="cropSelectionDuration" class="trim-slider-selection"></span>
+                        <div class="trim-slider-meta-right">
+                            <span id="cropTotalDuration" class="trim-slider-total"></span>
+                            <button type="button" id="cropResetBtn" class="trim-reset-btn">Reset</button>
+                        </div>
+                    </div>
+                    <div class="trim-slider-track-shell">
+                        <div class="trim-slider-track"></div>
+                        <div id="cropSliderFill" class="trim-slider-fill"></div>
+                        <input type="range" id="cropStartRange" class="trim-range-input trim-range-start" min="0" max="100" step="1" value="0" aria-label="Trim start time">
+                        <input type="range" id="cropEndRange" class="trim-range-input trim-range-end" min="0" max="100" step="1" value="100" aria-label="Trim end time">
+                    </div>
+                </div>
+                <div class="switch-row">
+                    <div>
+                        <div class="switch-label">Exact cut (GPU re-encode)</div>
+                        <div class="switch-sub">Off = fast lossless copy (~2-5s keyframe snap)</div>
+                    </div>
+                    <label class="toggle">
+                        <input type="checkbox" id="exactCut">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Expandable Quick Subtitles Strip -->
+            <div id="subtitle-controls" class="subpanel hidden">
+                <div class="subpanel-row">
+                    <input type="text" id="quickSubtitleLangs" class="text-input" style="flex:1;" placeholder="en, tr"
+                        value="en" title="Comma-separated language codes">
+                    <label
+                        style="display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--text-secondary); cursor:pointer; flex-shrink:0;">
+                        <input type="checkbox" id="quickEmbedSubtitles"
+                            style="accent-color:var(--accent); cursor:pointer;">
+                        <span>Embed MP4</span>
+                    </label>
+                </div>
+                <div id="quickSubtitlesStatus" class="sub-hint">Comma-separated language codes (includes auto-captions)</div>
+                <div id="quickSubtitlesChips" class="inspect-chips hidden" style="margin-top: 6px;"></div>
+            </div>
+
+            <!-- Expandable Live Recording Panel -->
+            <div id="live-controls" class="subpanel hidden">
+                <div class="switch-row" style="margin-bottom: 8px;">
+                    <div>
+                        <div class="switch-label">Record from start</div>
+                        <div class="switch-sub">Capture from broadcast start if DVR is available (YouTube/Twitch)</div>
+                    </div>
+                    <label class="toggle">
+                        <input type="checkbox" id="liveFromStart">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <label for="liveDuration" class="field-label" style="font-size:11.5px; margin-bottom:4px;">Stop after
+                    (optional)</label>
+                <input type="text" id="liveDuration" class="text-input" placeholder="e.g. 30:00 or 1:00:00"
+                    title="Duration limit (ss, mm:ss, or hh:mm:ss)">
+                <div class="preset-row">
+                    <button type="button" class="preset-chip" data-live-duration="15:00">15m</button>
+                    <button type="button" class="preset-chip" data-live-duration="30:00">30m</button>
+                    <button type="button" class="preset-chip" data-live-duration="1:00:00">1h</button>
+                    <button type="button" class="preset-chip" data-live-duration="">Clear</button>
+                </div>
+                <div class="sub-hint">Leave blank to record until the stream ends or you click Stop &amp; Save.</div>
+            </div>
+
+            <div class="cta-row">
+                <button type="button" id="downloadBtn" class="primary-btn">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="7 10 12 15 17 10" />
+                        <line x1="12" y1="15" x2="12" y2="3" />
+                    </svg>
+                    <span id="downloadBtnLabel">Download</span>
+                </button>
+                <div id="frame-row" class="frame-actions">
+                    <button type="button" id="screenshotBtn" class="cta-icon-btn"
+                        title="Save Video Frame (Alt+Shift+S)">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                            <circle cx="12" cy="13" r="4" />
+                        </svg>
+                    </button>
+                    <button type="button" id="copyScreenshotBtn" class="cta-icon-btn"
+                        title="Copy Frame to Clipboard (Alt+Shift+C)">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Post-Download State -->
+        <div id="post-download-controls" class="card hidden">
+            <div class="state-actions">
+                <button type="button" id="newDownloadBtn" class="primary-btn" style="flex:1;">New Download</button>
+                <button type="button" id="playBtn" class="action-square success" title="Play File">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                        <polygon points="6 4 20 12 6 20 6 4" />
+                    </svg>
+                </button>
+                <button type="button" id="folderBtn" class="action-square" title="Open Containing Folder">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <div id="status">Ready</div>
+        <div id="error-actions" class="error-actions hidden">
+            <button type="button" id="retryBtn" class="retry-btn">Retry Download</button>
+            <button type="button" id="refreshResumeBtn" class="retry-btn refresh-btn hidden">Refresh Link &amp; Resume</button>
+        </div>
+
+        <!-- Collapsible Recent Downloads -->
+        <div id="history-section" class="history-section">
+            <div class="history-header">
+                <button type="button" id="toggleHistoryBtn" class="history-toggle">
+                    <svg class="chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="9 18 15 12 9 6" />
+                    </svg>
+                    <span id="historyToggleLabel">Recent Downloads (0)</span>
+                </button>
+                <button type="button" id="clearHistoryBtn" class="link-btn hidden">Clear</button>
+            </div>
+            <div id="history-list" class="history-list hidden"></div>
+        </div>
+    </main>
+
+    <!-- SETTINGS VIEW -->
+    <section id="settings-view" class="hidden">
+        <div class="segmented settings-tabs" id="settingsTabsGroup">
+            <button type="button" class="seg-btn active" data-settings-tab="general">General</button>
+            <button type="button" class="seg-btn" data-settings-tab="advanced">Advanced</button>
+            <button type="button" class="seg-btn" data-settings-tab="tools">Tools</button>
+        </div>
+
+        <div id="settings-tab-general" class="settings-tab-pane">
+            <div class="card" style="margin-bottom: 0;">
+                <label for="downloadDirInput" class="field-label">Download Folder</label>
+                <div class="inline-input-row">
+                    <input type="text" id="downloadDirInput" class="text-input" placeholder="Default (Downloads)">
+                    <button type="button" id="browseDirBtn" class="small-outline-btn"
+                        title="Choose download folder">Browse</button>
+                    <button type="button" id="resetDirBtn" class="small-outline-btn"
+                        title="Reset to Windows Downloads folder">Reset</button>
+                </div>
+                <div id="generalStatus" class="general-status hidden"></div>
+
+                <div class="switch-row">
+                    <div>
+                        <div class="switch-label">Auto-fill Video URL</div>
+                        <div class="switch-sub">Pre-fills active YouTube, Reddit, X, and supported links</div>
+                    </div>
+                    <label class="toggle">
+                        <input type="checkbox" id="autoFillUrl" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="switch-row">
+                    <div>
+                        <div class="switch-label">Prefer H.264</div>
+                        <div class="switch-sub">Max compatibility for editors and older players</div>
+                    </div>
+                    <label class="toggle">
+                        <input type="checkbox" id="preferH264">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="switch-row">
+                    <div>
+                        <div class="switch-label">Embed Chapters</div>
+                        <div class="switch-sub">Writes video chapter markers into downloaded media</div>
+                    </div>
+                    <label class="toggle">
+                        <input type="checkbox" id="embedChapters">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="switch-row">
+                    <div>
+                        <div class="switch-label">Skip Sponsors (SponsorBlock)</div>
+                        <div class="switch-sub">Removes selected segments on YouTube</div>
+                    </div>
+                    <label class="toggle">
+                        <input type="checkbox" id="skipSponsors">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div id="sponsorblock-categories-panel" class="sb-categories-panel hidden">
+                    <div class="sb-chips">
+                        <button type="button" class="sb-chip active" data-sb-cat="sponsor">Sponsor</button>
+                        <button type="button" class="sb-chip" data-sb-cat="intro">Intro</button>
+                        <button type="button" class="sb-chip" data-sb-cat="outro">Outro</button>
+                        <button type="button" class="sb-chip" data-sb-cat="selfpromo">Self-Promo</button>
+                        <button type="button" class="sb-chip" data-sb-cat="interaction">Interaction</button>
+                    </div>
+                </div>
+
+                <div class="switch-row">
+                    <div>
+                        <div class="switch-label">Desktop Notifications</div>
+                        <div class="switch-sub">Show alerts when downloads finish or need attention</div>
+                    </div>
+                    <label class="toggle">
+                        <input type="checkbox" id="desktopNotifications" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div id="settings-tab-advanced" class="settings-tab-pane hidden">
+            <div class="card">
+                <div class="card-title">Speed &amp; Network</div>
+                <div class="setting-block">
+                    <div class="setting-block-head">
+                        <div class="switch-label">External Download Speed</div>
+                        <div class="switch-sub">Auto starts at 8x and downshifts on throttling or errors</div>
+                    </div>
+                    <div class="segmented speed-segmented" id="concurrentFragmentsGroup">
+                        <button type="button" class="seg-btn active" data-fragments="auto">Auto</button>
+                        <button type="button" class="seg-btn" data-fragments="1">1x</button>
+                        <button type="button" class="seg-btn" data-fragments="2">2x</button>
+                        <button type="button" class="seg-btn" data-fragments="4">4x</button>
+                        <button type="button" class="seg-btn" data-fragments="8">8x</button>
+                    </div>
+                </div>
+
+                <div class="switch-row">
+                    <div>
+                        <div class="switch-label">Simultaneous Downloads</div>
+                        <div class="switch-sub">Concurrent queue jobs (1x recommended)</div>
+                    </div>
+                    <div class="segmented" id="maxConcurrentGroup" style="width: 112px; flex-shrink: 0;">
+                        <button type="button" class="seg-btn active" data-concurrent="1">1x</button>
+                        <button type="button" class="seg-btn" data-concurrent="2">2x</button>
+                        <button type="button" class="seg-btn" data-concurrent="3">3x</button>
+                    </div>
+                </div>
+
+                <div class="switch-row">
+                    <div>
+                        <div class="switch-label">Use Browser Cookies</div>
+                        <div class="switch-sub">Active Chrome cookies for login-gated sites</div>
+                    </div>
+                    <label class="toggle">
+                        <input type="checkbox" id="useBrowserCookies" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="switch-row">
+                    <div>
+                        <div class="switch-label">Use Cookies on YouTube</div>
+                        <div class="switch-sub">Opt-in for members-only or age-gated videos</div>
+                    </div>
+                    <label class="toggle">
+                        <input type="checkbox" id="useYouTubeCookies">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="switch-row">
+                    <div>
+                        <div class="switch-label">Force IPv4</div>
+                        <div class="switch-sub">Fix slow or stalled hosts with broken IPv6 routing</div>
+                    </div>
+                    <label class="toggle">
+                        <input type="checkbox" id="forceIpv4">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="switch-row">
+                    <div>
+                        <div class="switch-label">Learned Site Profiles</div>
+                        <div id="domainProfilesMeta" class="switch-sub">None cached</div>
+                    </div>
+                    <button type="button" id="clearDomainProfilesBtn" class="small-outline-btn">Reset</button>
+                </div>
+            </div>
+
+            <div class="card" style="margin-bottom: 0;">
+                <div class="card-title">Subtitles &amp; Trimming</div>
+                <label for="subtitleLangs" class="field-label">Default Subtitle Languages</label>
+                <input type="text" id="subtitleLangs" class="text-input" style="margin-bottom: 10px;" placeholder="en, tr"
+                    value="en">
+
+                <div class="switch-row">
+                    <div>
+                        <div class="switch-label">Embed Subtitles in MP4</div>
+                        <div class="switch-sub">Avoids creating separate subtitle folders</div>
+                    </div>
+                    <label class="toggle">
+                        <input type="checkbox" id="embedSubtitles">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="switch-row">
+                    <div>
+                        <div class="switch-label">Default to Exact Cut (GPU)</div>
+                        <div class="switch-sub">Pre-enables Exact cut when Trim is opened</div>
+                    </div>
+                    <label class="toggle">
+                        <input type="checkbox" id="defaultExactCut">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div id="settings-tab-tools" class="settings-tab-pane hidden">
+            <div class="card" style="margin-bottom: 0;">
+                <div class="card-title">Sources &amp; Tools</div>
+                <div id="tools-suite" class="tools-suite">
+                    <div class="tool-row">
+                        <div class="tool-info">
+                            <div class="tool-name">yt-dlp</div>
+                            <div id="toolYtdlpMeta" class="tool-meta">Checking...</div>
+                        </div>
+                        <button type="button" id="toolYtdlpBtn" class="tool-action-btn">Update</button>
+                    </div>
+                    <div class="tool-row">
+                        <div class="tool-info">
+                            <div class="tool-name">FFmpeg</div>
+                            <div id="toolFfmpegMeta" class="tool-meta">Checking...</div>
+                        </div>
+                        <button type="button" id="toolFfmpegBtn" class="tool-action-btn">Update</button>
+                    </div>
+                    <div class="tool-row">
+                        <div class="tool-info">
+                            <div class="tool-name">aria2c</div>
+                            <div id="toolAria2cMeta" class="tool-meta">Checking...</div>
+                        </div>
+                        <button type="button" id="toolAria2cBtn" class="tool-action-btn download-style">Download</button>
+                    </div>
+                </div>
+                <div class="switch-row">
+                    <div>
+                        <div class="switch-label">Auto-update yt-dlp</div>
+                        <div class="switch-sub">Checks for updates in the background and installs when idle</div>
+                    </div>
+                    <label class="toggle">
+                        <input type="checkbox" id="autoUpdateYtDlp">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div id="updateStatus" class="update-status"></div>
+
+                <div class="diag-box">
+                    <div class="diag-header">
+                        <span class="diag-title">System Diagnostics</span>
+                        <button type="button" id="runDiagnosticsBtn" class="link-btn">Test</button>
+                    </div>
+                    <div class="diag-grid">
+                        <div class="diag-row"><span class="diag-label">Native Host</span><span id="diagHostStatus" class="diag-val">Checking...</span></div>
+                        <div class="diag-row"><span class="diag-label">GPU Encoder</span><span id="diagGpuStatus" class="diag-val">-</span></div>
+                        <div class="diag-row"><span class="diag-label">JS Runtime</span><span id="diagJsStatus" class="diag-val">-</span></div>
+                    </div>
+                </div>
+
+                <div class="frame-row" style="margin-top: 10px;">
+                    <button type="button" id="settingsLogsBtn" class="secondary-btn">Open Live Logs</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script src="lib/hls.min.js"></script>
+    <script type="module" src="popup.js"></script>
+</body>
+
+</html>

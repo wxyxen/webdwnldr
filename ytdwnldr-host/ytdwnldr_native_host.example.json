@@ -1,0 +1,9 @@
+{
+  "name": "com.webdwnldr.host",
+  "description": "Native Host for WEBDWNLDR",
+  "path": "C:\\path\\to\\ytdwnldr-host\\run_host.bat",
+  "type": "stdio",
+  "allowed_origins": [
+    "chrome-extension://mgjdmljhdbpmpfpkjefjafdkkmplajla/"
+  ]
+}

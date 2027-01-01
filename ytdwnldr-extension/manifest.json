@@ -1,0 +1,79 @@
+{
+  "manifest_version": 3,
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuZv5Z0ywB2Ewa3/9owiY/07EgNu2vczrgtdX/+KuI740BO1P9P3E7cOAEQBJp1eJxlfeQA+446UKdNHOkUbto818FjqbcGVDAQQVrIsYsl0gQyjuxZO36D+PdcmIM/d201n7OpPsK+VCBSB4n+KX/ftBqGRu5jAQDx7zbRtY2tsk05AytPfeAE5g5I7XDjpM7UjeU+WVbCqhBAmNmR5l14+vyxFFjgr6J8LHd0ZdQK2gd/2+GGqEiFTuSDrS1vdsBT9uKHMwL5JQjbJEUzOU3knOz43quvxeDR7DE0VsGIG8Ia8sFrryfI2Lra+5EQCkFyKbxkk9KZRR3vScGHLFnQIDAQAB",
+  "name": "WEBDWNLDR",
+  "version": "1.1",
+  "description": "Downloads web and YouTube videos using a native host.",
+  "permissions": [
+    "nativeMessaging",
+    "storage",
+    "tabs",
+    "scripting",
+    "activeTab",
+    "webRequest",
+    "cookies",
+    "declarativeNetRequest",
+    "contextMenus",
+    "alarms",
+    "notifications"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icon16.png",
+      "48": "icon48.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.youtube.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_end"
+    },
+    {
+      "matches": [
+        "https://www.instagram.com/*"
+      ],
+      "js": [
+        "instagram.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "commands": {
+    "save-screenshot": {
+      "suggested_key": {
+        "default": "Alt+Shift+S"
+      },
+      "description": "Save current video frame to Download folder"
+    },
+    "copy-screenshot": {
+      "suggested_key": {
+        "default": "Alt+Shift+C"
+      },
+      "description": "Copy current video frame to clipboard"
+    },
+    "quick-download": {
+      "suggested_key": {
+        "default": "Alt+Shift+D"
+      },
+      "description": "Quick download or queue active tab URL"
+    }
+  }
+}
