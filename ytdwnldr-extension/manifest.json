@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuZv5Z0ywB2Ewa3/9owiY/07EgNu2vczrgtdX/+KuI740BO1P9P3E7cOAEQBJp1eJxlfeQA+446UKdNHOkUbto818FjqbcGVDAQQVrIsYsl0gQyjuxZO36D+PdcmIM/d201n7OpPsK+VCBSB4n+KX/ftBqGRu5jAQDx7zbRtY2tsk05AytPfeAE5g5I7XDjpM7UjeU+WVbCqhBAmNmR5l14+vyxFFjgr6J8LHd0ZdQK2gd/2+GGqEiFTuSDrS1vdsBT9uKHMwL5JQjbJEUzOU3knOz43quvxeDR7DE0VsGIG8Ia8sFrryfI2Lra+5EQCkFyKbxkk9KZRR3vScGHLFnQIDAQAB",
   "name": "WEBDWNLDR",
-  "version": "1.1",
+  "version": "1.1.1",
   "description": "Downloads web and YouTube videos using a native host.",
   "permissions": [
     "nativeMessaging",

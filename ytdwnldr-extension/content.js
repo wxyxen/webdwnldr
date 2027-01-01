@@ -172,6 +172,7 @@ function resolveCurrentVideoUrl(playerEl) {
 }
 
 function scheduleButtonInjection() {
+  if (!chrome?.runtime?.id) return; // Replaced by a newer copy of this script
   if (injectionTimer) {
     clearTimeout(injectionTimer);
     injectionTimer = null;
@@ -284,6 +285,10 @@ function createYTDWNLDRButtons(controlsRightParam) {
 
   downloadBtn.addEventListener('click', (e) => {
     e.stopPropagation();
+    if (!chrome?.runtime?.id) {
+      showNotification('Extension was updated — please refresh this YouTube tab.');
+      return;
+    }
     const activePlayer = downloadBtn.closest('.html5-video-player') || findTargetPlayer();
     const resolvedUrl = resolveCurrentVideoUrl(activePlayer);
     if (!resolvedUrl) {
@@ -534,6 +539,11 @@ chrome.runtime.onMessage.addListener((message) => {
       showNotification(message.state.status || 'Download complete!');
     }
   }
+});
+
+// Remove anything left behind by an older copy of this script (see background/reinject.js)
+['ytdwnldr-container', 'ytdwnldr-popup', 'ytdwnldr-notification'].forEach((id) => {
+  document.getElementById(id)?.remove();
 });
 
 // Initialize player controls and re-check on YouTube SPA navigation

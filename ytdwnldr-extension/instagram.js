@@ -1371,7 +1371,19 @@
     }, 150);
   };
 
-  const observer = new MutationObserver(scheduleInject);
+  const observer = new MutationObserver(() => {
+    if (!chrome?.runtime?.id) {
+      observer.disconnect(); // Replaced by a newer copy of this script
+      return;
+    }
+    scheduleInject();
+  });
+
+  // Remove buttons left behind by an older copy of this script (see background/reinject.js)
+  document
+    .querySelectorAll('[data-webdwnldr-ig-btn], [data-webdwnldr-ig-quick-btn], [data-webdwnldr-ig-story-btn], #webdwnldr-ig-popover, #webdwnldr-ig-toast')
+    .forEach((el) => el.remove());
+
   if (document.body) {
     observer.observe(document.body, { childList: true, subtree: true });
     injectDownloadButtons();

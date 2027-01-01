@@ -18,6 +18,7 @@ import {
   removeScopedHeaderRule
 } from './background/cookies.js';
 import { registerContextMenuListeners } from './background/contextMenu.js';
+import { reinjectContentScripts } from './background/reinject.js';
 import {
   callNativeHostOnce,
   discardPausedJob,
@@ -241,6 +242,10 @@ chrome.alarms?.onAlarm?.addListener((alarm) => {
   if (alarm?.name === AUTO_UPDATE_ALARM_NAME) {
     ensureInitialized().then(() => maybeRunAutoUpdateYtDlp({ force: false }));
   }
+});
+
+chrome.runtime?.onInstalled?.addListener(() => {
+  reinjectContentScripts();
 });
 
 chrome.runtime?.onStartup?.addListener(() => {
